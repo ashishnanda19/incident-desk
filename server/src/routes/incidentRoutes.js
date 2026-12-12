@@ -21,11 +21,7 @@ router.patch(
   controller.updateIncident,
 );
 router.delete('/:id', validate({ params: idParams }), controller.deleteIncident);
-router.post(
-  '/:id/notes',
-  validate({ params: idParams, body: noteBody }),
-  controller.addNote,
-);
+router.post('/:id/notes', validate({ params: idParams, body: noteBody }), controller.addNote);
 router.put(
   '/:id/postmortem',
   validate({ params: idParams, body: postmortemBody }),

@@ -1,5 +1,11 @@
 const { z } = require('zod');
-const { SEVERITIES, STATUSES, SORT_OPTIONS, PAGE_LIMIT_MAX, PAGE_LIMIT_DEFAULT } = require('../lib/constants');
+const {
+  SEVERITIES,
+  STATUSES,
+  SORT_OPTIONS,
+  PAGE_LIMIT_MAX,
+  PAGE_LIMIT_DEFAULT,
+} = require('../lib/constants');
 
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i;
 
@@ -38,7 +44,9 @@ const idParams = z.object({
 
 const listQuery = z.object({
   page: optionalQuery(z.coerce.number().int().min(1)).default(1),
-  limit: optionalQuery(z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX)).default(PAGE_LIMIT_DEFAULT),
+  limit: optionalQuery(z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX)).default(
+    PAGE_LIMIT_DEFAULT,
+  ),
   status: optionalQuery(z.enum(STATUSES)),
   severity: optionalQuery(z.enum(SEVERITIES)),
   service: optionalQuery(z.string().trim().toLowerCase().max(60)),

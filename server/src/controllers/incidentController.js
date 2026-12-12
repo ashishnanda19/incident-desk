@@ -90,7 +90,11 @@ async function updateIncident(req, res) {
   }
 
   if (assignee !== undefined && assignee !== incident.assignee) {
-    incident.addTimelineEntry('assignment', describeAssignment(incident.assignee, assignee), author);
+    incident.addTimelineEntry(
+      'assignment',
+      describeAssignment(incident.assignee, assignee),
+      author,
+    );
     incident.assignee = assignee;
   }
 
