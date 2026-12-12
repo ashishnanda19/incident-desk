@@ -5,6 +5,9 @@ const { SORT_OPTIONS } = require('../lib/constants');
 
 const DEFAULT_AUTHOR = 'anonymous';
 
+// The client sends an empty string when the user has not typed a name.
+const authorOrDefault = (author) => author || DEFAULT_AUTHOR;
+
 async function findIncidentOr404(id) {
   const incident = await Incident.findById(id);
   if (!incident) {
@@ -73,7 +76,8 @@ async function getIncident(req, res) {
 }
 
 async function updateIncident(req, res) {
-  const { author = DEFAULT_AUTHOR, status, severity, assignee, ...fields } = req.valid.body;
+  const { author: rawAuthor, status, severity, assignee, ...fields } = req.valid.body;
+  const author = authorOrDefault(rawAuthor);
   const incident = await findIncidentOr404(req.valid.params.id);
 
   if (status !== undefined) {
@@ -106,17 +110,17 @@ async function updateIncident(req, res) {
 }
 
 async function addNote(req, res) {
-  const { message, author = DEFAULT_AUTHOR } = req.valid.body;
+  const { message, author } = req.valid.body;
   const incident = await findIncidentOr404(req.valid.params.id);
 
-  incident.addTimelineEntry('note', message, author);
+  incident.addTimelineEntry('note', message, authorOrDefault(author));
   await incident.save();
 
   res.status(201).json(incident);
 }
 
 async function updatePostmortem(req, res) {
-  const { author = DEFAULT_AUTHOR, ...postmortem } = req.valid.body;
+  const { author, ...postmortem } = req.valid.body;
   const incident = await findIncidentOr404(req.valid.params.id);
 
   if (incident.status !== 'resolved') {
@@ -128,7 +132,7 @@ async function updatePostmortem(req, res) {
   incident.addTimelineEntry(
     'postmortem',
     isFirstVersion ? 'Postmortem written' : 'Postmortem updated',
-    author,
+    authorOrDefault(author),
   );
   await incident.save();
 

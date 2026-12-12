@@ -153,6 +153,20 @@ describe('POST /api/incidents/:id/notes', () => {
     expect(res.body.timeline.at(-1).author).toBe('anonymous');
   });
 
+  // Regression: an empty author used to reach Mongoose and fail its "required" check with 400.
+  test('uses "anonymous" when the author is an empty string', async () => {
+    const created = await createViaApi(app);
+
+    const note = await request(app)
+      .post(`/api/incidents/${created.id}/notes`)
+      .send({ message: 'Checking logs', author: '' })
+      .expect(201);
+    expect(note.body.timeline.at(-1).author).toBe('anonymous');
+
+    const updated = await patch(created.id, { status: 'investigating', author: '  ' }).expect(200);
+    expect(updated.body.timeline.at(-1).author).toBe('anonymous');
+  });
+
   test('rejects an empty note', async () => {
     const created = await createViaApi(app);
     const res = await request(app)
