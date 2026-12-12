@@ -509,6 +509,8 @@ fieldset {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
+  /* Without this, a taller neighbour in .form-row stretches this field's rows. */
+  align-content: start;
 }
 
 .field label,
@@ -1039,5 +1041,10 @@ a.stat-tile:hover {
   .page-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* The header already has a "Report incident" button on small screens. */
+  .page-header .button-primary {
+    display: none;
   }
 }
