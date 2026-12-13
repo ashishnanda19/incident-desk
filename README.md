@@ -423,7 +423,7 @@ Incident {
 }
 ```
 
-**Indexes:** `{ status: 1, createdAt: -1 }`, `{ severity: 1, createdAt: -1 }` and `{ service: 1 }`. These support the most common list filters with the default newest-first sort.
+**Indexes:** `{ createdAt: -1 }`, `{ status: 1, createdAt: -1 }`, `{ severity: 1, createdAt: -1 }` and `{ service: 1 }`. These support the unfiltered newest-first list and the most common list filters.
 
 **Optimistic concurrency** (`optimisticConcurrency: true`): every save checks the document version. If someone else saved the incident between our read and our write, Mongoose throws a `VersionError`, which the API returns as 409.
 

@@ -66,6 +66,8 @@ const incidentSchema = new Schema(
   },
 );
 
+// Serves the default unfiltered list (newest and oldest sorts).
+incidentSchema.index({ createdAt: -1 });
 incidentSchema.index({ status: 1, createdAt: -1 });
 incidentSchema.index({ severity: 1, createdAt: -1 });
 incidentSchema.index({ service: 1 });
