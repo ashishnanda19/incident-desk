@@ -14,7 +14,9 @@ function countsByKey(rows, keys) {
 }
 
 async function getStats(_req, res) {
-  const since = startOfWindow(TREND_DAYS);
+  // Read the clock once, so the query and the chart cover the same days.
+  const now = new Date();
+  const since = startOfWindow(TREND_DAYS, now);
 
   const [statusRows, activeSeverityRows, mttrRows, dailyRows] = await Promise.all([
     Incident.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
@@ -48,7 +50,7 @@ async function getStats(_req, res) {
     activeBySeverity,
     mttrMs: mttr ? Math.round(mttr.avgMs) : null,
     resolvedCount: mttr ? mttr.count : 0,
-    openedLast7Days: fillDays(dailyRows, TREND_DAYS),
+    openedLast7Days: fillDays(dailyRows, TREND_DAYS, now),
   });
 }
 

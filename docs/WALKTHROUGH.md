@@ -80,7 +80,7 @@ Controllers are `async` functions with no `try/catch`. **Express 5 automatically
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tests/helpers/db.js`         | Starts `mongodb-memory-server` (a real `mongod` binary in a temporary folder), connects Mongoose, clears collections between tests and stops everything at the end. It also passes Node's `os` module to the driver (see bug 1 in the README). |
 | `tests/helpers/fixtures.js`   | `validIncident()` test data, `createViaApi()` (create through HTTP like a real client) and `insertIncident()` (insert directly when a test needs to control `createdAt`, `status` or `durationMs`).                                            |
-| `tests/unit/*.test.js`        | Pure function tests: no database, no HTTP.                                                                                                                                                                                                     |
+| `tests/unit/*.test.js`        | Unit tests with no database or HTTP (the stats test mocks `aggregate`).                                                                                                                                                                        |
 | `tests/integration/*.test.js` | Each endpoint through Supertest, checking both the HTTP response and, where it matters, what was stored in the database.                                                                                                                       |
 
 ---
