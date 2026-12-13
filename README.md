@@ -6,8 +6,6 @@ Small teams often handle production incidents in chat threads. The timeline gets
 
 > Built as a hiring assessment for the Software Developer Intern role at Frigga Cloud Labs.
 
-**Demo link:** to be added by the author (for example a hosted URL or a short screen recording).
-
 ---
 
 ## Contents
@@ -276,8 +274,6 @@ npm run test:coverage --prefix server   # server coverage report
 | ![Incident detail](screenshots/incident-detail.png) | ![New incident validation](screenshots/new-incident-validation.png) |
 
 Mobile layout: [screenshots/mobile-dashboard.png](screenshots/mobile-dashboard.png)
-
-**Demo:** to be added by the author (hosted link or short screen recording).
 
 ---
 
