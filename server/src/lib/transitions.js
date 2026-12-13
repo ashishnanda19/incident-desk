@@ -1,4 +1,4 @@
-// Allowed next statuses for each status. Anything not listed here is rejected with 409.
+// Allowed next statuses for each status. Incident.changeStatus() rejects anything not listed with a 409.
 const TRANSITIONS = {
   open: ['investigating', 'mitigated', 'resolved'],
   investigating: ['mitigated', 'resolved'],
