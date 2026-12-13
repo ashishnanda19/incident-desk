@@ -16,7 +16,11 @@ export function useAsync(load) {
     const controller = new AbortController();
 
     load(controller.signal).then(
-      (data) => setResult({ load, attempt, data, error: null }),
+      (data) => {
+        if (!controller.signal.aborted) {
+          setResult({ load, attempt, data, error: null });
+        }
+      },
       (error) => {
         if (!controller.signal.aborted) {
           setResult((previous) => ({ load, attempt, data: previous.data, error }));

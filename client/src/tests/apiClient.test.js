@@ -36,6 +36,14 @@ describe('api client', () => {
     expect(error.details).toEqual([]);
   });
 
+  test('rejects with AbortError when cancelled while the body is downloading', async () => {
+    const response = new Response('{}', { status: 200 });
+    vi.spyOn(response, 'json').mockRejectedValue(new DOMException('Aborted', 'AbortError'));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+
+    await expect(api.getStats()).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   test('falls back to a generic message when the error body is not JSON', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Bad gateway', { status: 502 }));
 

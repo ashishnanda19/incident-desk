@@ -36,7 +36,11 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   if (response.status === 204) return null;
 
-  const data = await response.json().catch(() => null);
+  const data = await response.json().catch((err) => {
+    // Cancelled while the body was downloading: that must not look like an empty success.
+    if (err.name === 'AbortError') throw err;
+    return null;
+  });
   if (!response.ok) {
     throw new ApiError(
       data?.error?.message || `Request failed with status ${response.status}`,
