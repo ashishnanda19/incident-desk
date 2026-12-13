@@ -37,4 +37,51 @@ Good tasks to do with Code0. Each one is small, easy to verify with the existing
 
 ## Sessions
 
-_(add entries below)_
+Sessions from 13 December 2026. The author ran Code0 (extension 2.3.2) and pasted its answers into Claude Code, which checked them and wrote this record. Questions are summarised by topic, not quoted.
+
+### 1. Status transitions
+
+- **Asked about:** `server/src/lib/transitions.js` and why an illegal change returns 409.
+- **Code0 got right:** the transition table, the 400 versus 409 distinction, line references, and that the file's comment was misleading.
+- **Wrong or missing:** overstated that the 409 covers two responders acting at once (that is the `VersionError` check); did not mention the client's copy of the table.
+- **Verified by:** reading the code; 16 transition tests.
+- **Outcome:** comment corrected by Claude Code (`09da397`).
+
+### 2. Incident model
+
+- **Asked about:** `server/src/models/Incident.js`.
+- **Code0 got right:** how optimistic concurrency protects the status and postmortem rules, and that it only covers one request.
+- **Wrong or missing:** said a stale save would corrupt MTTR (the query only counts resolved incidents); missed that the default list sort had no index.
+- **Verified by:** reading `statsController.js` and the indexes; 72 server tests after the change.
+- **Outcome:** `createdAt` index added by Claude Code (`5f884f7`).
+
+### 3. `useAsync`
+
+- **Asked about:** `client/src/hooks/useAsync.js`.
+- **Code0 got right:** the hook's state, cancellation and stale-data behaviour; noticed the success path had no abort check.
+- **Wrong or missing:** concluded that was safe.
+- **Verified by:** a Node script showing an aborted request resolving with `null`; two tests that failed before the fix.
+- **Outcome:** fixed by Claude Code (`3a0125b`).
+
+### 4. Dashboard statistics
+
+- **Asked about:** `server/src/controllers/statsController.js`.
+- **Code0 got right:** the four pipelines, `countsByKey`, `fillDays` and UTC handling.
+- **Wrong or missing:** two index claims; missed that the clock was read twice.
+- **Verified by:** `explain()` on the local database; a test that failed before the fix.
+- **Outcome:** fixed by Claude Code (`73a9b89`).
+
+### 5. `escapeRegex` tests
+
+- **Asked about:** edge cases missing from the tests.
+- **Code0 got right:** the suggested tests pass, and the `undefined` quirk is real.
+- **Wrong or missing:** the per-character tests do not notice a missing `{`, `}` or `]`.
+- **Verified by:** running the tests, then removing one character at a time from the escape list.
+- **Outcome:** rejected; the existing exact-string test already covers it.
+
+### 6. `DebouncedInput` tests
+
+- **Asked about:** a Vitest and React Testing Library test using fake timers.
+- **Code0 produced:** `client/src/tests/DebouncedInput.test.jsx`, 8 tests.
+- **Verified by:** all pass; 7 deliberate breakages of the component were each caught; the `user-event` timeout it describes was reproduced.
+- **Outcome:** accepted unchanged.

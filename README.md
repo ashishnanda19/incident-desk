@@ -283,53 +283,51 @@ Mobile layout: [screenshots/mobile-dashboard.png](screenshots/mobile-dashboard.p
 
 ## AI Development Experience (Code0)
 
-> **Author note:** this section must describe real usage only. Replace the placeholders below with your own experience after using Code0. Rough notes can be collected in [docs/CODE0_LOG.md](docs/CODE0_LOG.md) first.
-
 ### How Code0 fits into my workflow
 
-To be completed by the author after using Code0. Describe in a few sentences where Code0 was used (for example understanding existing code, writing tests, debugging, refactoring), how its suggestions were reviewed, and how each change was verified (tests, manual checks in the browser, reading the code).
+The application was first built with Claude Code. I then used Code0 to understand and review it: I asked about one file at a time, and had Claude Code check each answer against the source, the tests and, where useful, a small experiment. Code0 wrote one test file. Every change to application code listed below was made by Claude Code at my request, not by Code0. The full record, including what Code0 got wrong, is in [docs/CODE0_LOG.md](docs/CODE0_LOG.md).
 
 ### Development activities with Code0
 
-#### Activity 1
+#### Activity 1: the data-fetching hook
 
-- **Task:** To be completed by the author after using Code0.
-- **What I asked Code0:** To be completed by the author after using Code0.
-- **How it helped:** To be completed by the author after using Code0.
-- **What I independently verified:** To be completed by the author after using Code0.
-- **Final outcome:** To be completed by the author after using Code0.
+- **Task:** Understand `client/src/hooks/useAsync.js`.
+- **What I asked Code0:** To explain the hook, why it uses an `AbortController` and why old data stays on screen.
+- **How it helped:** The explanation was accurate, and it pointed out that the success handler did not check for an aborted request. It concluded this was safe.
+- **What I independently verified:** With Claude Code: the conclusion was wrong. A request aborted while its body was downloading resolved with `null`, reproduced with a small Node script.
+- **Final outcome:** Fixed by Claude Code with two regression tests (`3a0125b`).
 
-#### Activity 2
+#### Activity 2: dashboard statistics
 
-- **Task:** To be completed by the author after using Code0.
-- **What I asked Code0:** To be completed by the author after using Code0.
-- **How it helped:** To be completed by the author after using Code0.
-- **What I independently verified:** To be completed by the author after using Code0.
-- **Final outcome:** To be completed by the author after using Code0.
+- **Task:** Understand `server/src/controllers/statsController.js`.
+- **What I asked Code0:** To explain each aggregation pipeline and `fillDays`.
+- **How it helped:** Clear, correct explanation of the four pipelines and the zero-filling.
+- **What I independently verified:** With Claude Code: `explain()` showed two of its index claims were wrong. It also did not notice that the controller read the clock twice, which could misalign the 7-day window at midnight UTC.
+- **Final outcome:** Fixed by Claude Code with a regression test (`73a9b89`).
 
-#### Activity 3
+#### Activity 3: the Mongoose model
 
-- **Task:** To be completed by the author after using Code0.
-- **What I asked Code0:** To be completed by the author after using Code0.
-- **How it helped:** To be completed by the author after using Code0.
-- **What I independently verified:** To be completed by the author after using Code0.
-- **Final outcome:** To be completed by the author after using Code0.
+- **Task:** Understand `server/src/models/Incident.js`.
+- **What I asked Code0:** To explain optimistic concurrency, the `toJSON` transform and the indexes.
+- **How it helped:** Showed how a stale save could bypass the status rules, and that the version check only covers a single request.
+- **What I independently verified:** With Claude Code: its claim that this would corrupt MTTR was wrong, because the stats query only counts resolved incidents. It missed that the default list sort had no index.
+- **Final outcome:** `createdAt` index added by Claude Code (`5f884f7`).
 
-#### Activity 4 (optional)
+#### Activity 4: tests for the debounced input
 
-- **Task:** To be completed by the author after using Code0.
-- **What I asked Code0:** To be completed by the author after using Code0.
-- **How it helped:** To be completed by the author after using Code0.
-- **What I independently verified:** To be completed by the author after using Code0.
-- **Final outcome:** To be completed by the author after using Code0.
+- **Task:** Test `client/src/components/DebouncedInput.jsx`, which had no tests of its own.
+- **What I asked Code0:** For a Vitest and React Testing Library test using fake timers.
+- **How it helped:** It wrote 8 tests in `client/src/tests/DebouncedInput.test.jsx`.
+- **What I independently verified:** With Claude Code: all 8 pass, each of 7 deliberate breakages of the component made at least one fail, and the file's note that `user-event` hangs under fake timers was reproduced.
+- **Final outcome:** Committed as Code0 wrote it.
 
-#### Activity 5 (optional)
+#### Activity 5: suggested tests that were rejected
 
-- **Task:** To be completed by the author after using Code0.
-- **What I asked Code0:** To be completed by the author after using Code0.
-- **How it helped:** To be completed by the author after using Code0.
-- **What I independently verified:** To be completed by the author after using Code0.
-- **Final outcome:** To be completed by the author after using Code0.
+- **Task:** Find gaps in the `escapeRegex` tests.
+- **What I asked Code0:** For edge cases not yet covered.
+- **How it helped:** Suggested a detailed set of cases.
+- **What I independently verified:** With Claude Code: all passed, but the per-character tests did not notice a missing `{`, `}` or `]`, and the existing exact-string test already covered that.
+- **Final outcome:** Not added.
 
 ---
 
@@ -456,9 +454,9 @@ The map lives in [server/src/lib/transitions.js](server/src/lib/transitions.js).
 | ------------------ | ---------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Server unit        | Jest                                     | 25    | Transition map, `fillDays` (7-day zero fill, month boundaries), `escapeRegex`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Server integration | Jest + Supertest + mongodb-memory-server | 48    | Every endpoint against a real MongoDB engine: create (valid, invalid, normalisation, ignored fields), list (each filter, search, regex escaping, sorting, pagination, invalid query), get (found, 404, bad id), patch (allowed and illegal transitions, resolvedAt and durationMs, reopen, severity and assignment timeline entries), notes, postmortem (409 unless resolved, create and update), delete, stats (counts, MTTR, 7-day buckets), error shape, malformed JSON, 404 route, 500 hiding in production, CastError, ValidationError, VersionError (409) |
-| Client             | Vitest + React Testing Library           | 42    | Form validation rules, report form (inline errors, server errors mapped to fields, network error, normalised payload), status and severity badges, allowed-transition buttons, postmortem editor (hidden until resolved, read-only after reopen, saving), API client (query string, error parsing, 204, abort)                                                                                                                                                                                                                                                  |
+| Client             | Vitest + React Testing Library           | 50    | Form validation rules, report form (inline errors, server errors mapped to fields, network error, normalised payload), status and severity badges, allowed-transition buttons, postmortem editor (hidden until resolved, read-only after reopen, saving), API client (query string, error parsing, 204, abort), debounced input, cancelled requests                                                                                                                                                                                                             |
 
-**Total: 115 automated tests.** Run them with `npm test`.
+**Total: 123 automated tests.** Run them with `npm test`.
 
 ### End-to-end check
 
